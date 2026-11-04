@@ -72,6 +72,34 @@ A daily record of what I built, what confused me, and what I learned.
 
 ---
 
+## Day 3: Moving from Colab to a real local setup
+
+**Goal:** Get the repo onto my laptop, set up a clean Python environment, and move the Day 2 notebook into the repo without committing any big data files.
+
+**What I did**
+- Installed git and cloned `oss-health-tracker` to my laptop
+- Created a virtual environment inside the project folder and installed pandas and duckdb
+- Created a `.gitignore` (for `.json.gz` files) before downloading any data
+- Downloaded the Day 2 Colab notebook as `.ipynb`, put it in `notebooks/`, then committed and pushed it
+
+**What I found**
+- `LOG.md` and `README.md` show up in the cloned folder, so the clone worked
+- `import pandas, duckdb` runs with no error inside the activated environment
+- `git status` does not list any `.json.gz` files, so the ignore rule works
+
+**What got me stuck**
+- setting up github in my local system
+
+**What I learned**
+- A repo holds code and notes, not data. Big files go in `.gitignore` before they exist, because once a file is committed it stays in history even if you delete it later
+- A virtual environment keeps this project's packages separate from everything else on the machine, and it has to be activated in every new terminal
+- Colab and a local machine are different environments. Moving between them shows what was hidden (installed packages, file paths, where data lives)
+- A small, boring setup step done properly now saves debugging time when Spark and bigger data arrive
+
+**Tomorrow:** Measure the skew properly with DuckDB: unique repos, how many have only one event, and the share of events from the top 10 repos. Rerun the Day 2 duplicate check as a SQL query to compare it with the pandas result.
+
+---
+
 <!-- COPY THIS TEMPLATE FOR EACH NEW DAY -->
 
 ## Day N: Title
