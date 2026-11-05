@@ -99,6 +99,48 @@ A daily record of what I built, what confused me, and what I learned.
 **Tomorrow:** Measure the skew properly with DuckDB: unique repos, how many have only one event, and the share of events from the top 10 repos. Rerun the Day 2 duplicate check as a SQL query to compare it with the pandas result.
 
 ---
+## Day 4: Setup 
+
+**Goal:**
+Set up the workspace and understand what the GH Archive data looks like, and why each tool in the architecture is needed.
+
+**What I did**
+- Downloaded GH Archive hourly files and set up the project folder in VS Code
+- Opened a file in Python and explored the event structure
+- Started cleaning and understanding the data (event types, payload, actors, repos)
+- Read up on the architecture: MinIO, Airflow, Docker, bronze/silver/gold layers
+- Decided how to run the project: Colab for experiments, local setup for the actual pipeline
+
+**What I found**
+- Every event has common fields (`id`, `type`, `actor`, `repo`, `created_at`), but `payload` has a different shape for each event type
+- The `PushEvent` payload has only 5 keys: `repository_id`, `push_id`, `ref`, `head`, `before`
+- There is no `commits` array in recent data, because GitHub removed commit details from Events API payloads in late 2025
+- Bot accounts like `github-actions[bot]` show up as actors, so they need an `is_bot` flag for bus factor and contributor metrics
+- `repo.name` is `owner/repo` in one string, and repo names can change, so `repo.id` should be the key (this is where SCD2 comes in)
+- There are some bot's that are also doing the events.
+### Raw data to formated data
+<img width="1527" height="377" alt="image" src="https://github.com/user-attachments/assets/a73f48d0-6d5d-461f-b500-de1d5cd0dd1f" />
+<img width="623" height="685" alt="image" src="https://github.com/user-attachments/assets/6bbc1ff7-de04-436b-8019-e42804236ed9" />
+
+**What got me stuck**
+- Expected commit data inside `PushEvent`, but it isn't there, so commit-based metrics need a different approach (push frequency, pusher as a bus factor proxy)
+- Didn't understand what MinIO, Airflow and Docker are for, so I learned the purpose of each one before installing anything
+- Docker isn't installed yet
+
+**What I learned**
+- MinIO is a free S3-compatible storage that works like AWS S3 on my own machine
+- Airflow schedules and orchestrates steps, retries failures, and makes backfills and idempotent reruns possible
+- Docker packages tools so they run the same way anywhere with one command
+- Raw data stays untouched in bronze, and cleaning happens in silver
+- A resume project doesn't need to run all the time, it needs to be easy to start with `docker compose up` and easy to show (README, screenshots, short demo)
+
+**Tomorrow:**
+- Install Docker Desktop (cap its memory at 4 to 6 GB)
+- Start MinIO and create the `lake` bucket
+- Write a Python function to download one hour of GH Archive and upload it to `bronze/` with an idempotent path
+- Count events per actor and per repo to see the skew and the bots
+
+---
 
 <!-- COPY THIS TEMPLATE FOR EACH NEW DAY -->
 
