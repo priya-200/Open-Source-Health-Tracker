@@ -9,4 +9,4 @@ so engineers can compare libraries before adopting them.
 GH Archive → MinIO (bronze/silver/gold) → PySpark → dbt-duckdb → Metabase + FastAPI, orchestrated by Airflow.
 
 ## Progress log
-See [LOG.md](LOG.md)
+See [LOG.md](Log.md)
